@@ -14,14 +14,18 @@ class BlockStorage:
             bytearray(block_size) for _ in range(num_blocks)
         ]
 
-    def write(self, data: str, block_index: int) -> None:
-        """Write string to block. Pads with delimiter if space remains; truncates if too long."""
+    def write(self, data: str, block_index: int, offset: int = 0) -> None:
+        """Write string to block at offset. Adds delimiter after data if space remains; truncates if too long."""
         self._check_block_index(block_index)
+        if offset < 0 or offset >= self._block_size:
+            return
         raw = data.encode("utf-8")
-        to_write = raw[: self._block_size]
+        available = self._block_size - offset
+        to_write = raw[:available]
         block = self._blocks[block_index]
-        block[: len(to_write)] = to_write
-        block[len(to_write) :] = bytes(self._block_size - len(to_write))
+        block[offset : offset + len(to_write)] = to_write
+        if offset + len(to_write) < self._block_size:
+            block[offset + len(to_write)] = DELIMITER[0]
 
     def read(self, block_index: int, offset: int = 0) -> str:
         """Return string from block starting at offset (until delimiter or end of block)."""
