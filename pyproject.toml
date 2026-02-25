@@ -2,6 +2,9 @@
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
+[tool.uv]
+python = "3.10"
+
 [project]
 name = "block-storage"
 version = "0.1.0"
